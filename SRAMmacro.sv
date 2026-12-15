@@ -1,44 +1,32 @@
-// OpenRAM SRAM model
-// Words: 256
-// Word size: 32
-// Write size: 8
-
-// --------------------------------------------------------------------------
-// This is the OpenRAM SRAM model for sky130_sram_1kbyte_1rw1r_32x256_8
-// Hit the run testcase button to see simulation waveform for this SRAM model
-// --------------------------------------------------------------------------
 module sky130_sram_1kbyte_1rw1r_32x256_8(
 `ifdef USE_POWER_PINS
     vccd1,
     vssd1,
 `endif
-// Port 0: RW
-    clk0,csb0,web0,wmask0,addr0,din0,dout0,
-// Port 1: R
-    clk1,csb1,addr1,dout1
+    clk0,csb0,web0,wmask0,addr0,din0,dout0, // port 0: RW
+    clk1,csb1,addr1,dout1 					// port 1: R
   );
 
   parameter NUM_WMASKS = 4 ;
   parameter DATA_WIDTH = 32 ;
   parameter ADDR_WIDTH = 8 ;
   parameter RAM_DEPTH = 1 << ADDR_WIDTH;
-  // FIXME: This delay is arbitrary.
   parameter DELAY = 3 ;
-  parameter VERBOSE = 1 ; //Set to 0 to only display warnings
-  parameter T_HOLD = 1 ; //Delay to hold dout value after posedge. Value is arbitrary
+  parameter VERBOSE = 1 ; //set to 0 to only display warnings
+  parameter T_HOLD = 1 ; //delay to hold dout value after posedge,value is arbitrary
 
 `ifdef USE_POWER_PINS
     inout vccd1;
     inout vssd1;
 `endif
-  input  clk0; // clock
+  input  clk0; 
   input   csb0; // active low chip select
   input  web0; // active low write control
   input [NUM_WMASKS-1:0]   wmask0; // write mask
   input [ADDR_WIDTH-1:0]  addr0;
   input [DATA_WIDTH-1:0]  din0;
   output [DATA_WIDTH-1:0] dout0;
-  input  clk1; // clock
+  input  clk1;
   input   csb1; // active low chip select
   input [ADDR_WIDTH-1:0]  addr1;
   output [DATA_WIDTH-1:0] dout1;
@@ -50,7 +38,7 @@ module sky130_sram_1kbyte_1rw1r_32x256_8(
   reg [DATA_WIDTH-1:0]  din0_reg;
   reg [DATA_WIDTH-1:0]  dout0;
 
-  // All inputs are registers
+  // all inputs are registers
   always @(posedge clk0)
   begin
     csb0_reg = csb0;
@@ -69,7 +57,7 @@ module sky130_sram_1kbyte_1rw1r_32x256_8(
   reg [ADDR_WIDTH-1:0]  addr1_reg;
   reg [DATA_WIDTH-1:0]  dout1;
 
-  // All inputs are registers
+  // all inputs are registers
   always @(posedge clk1)
   begin
     csb1_reg = csb1;
@@ -83,8 +71,8 @@ module sky130_sram_1kbyte_1rw1r_32x256_8(
 
 reg [DATA_WIDTH-1:0]    mem [0:RAM_DEPTH-1];
 
-  // Memory Write Block Port 0
-  // Write Operation : When web0 = 0, csb0 = 0
+  // memory write block port 0
+  // write operation when web0 = 0,csb0 = 0
   always @ (negedge clk0)
   begin : MEM_WRITE0
     if ( !csb0_reg && !web0_reg ) begin
@@ -99,16 +87,16 @@ reg [DATA_WIDTH-1:0]    mem [0:RAM_DEPTH-1];
     end
   end
 
-  // Memory Read Block Port 0
-  // Read Operation : When web0 = 1, csb0 = 0
+  // memory read block port 0
+  // read operation when web0 = 1,csb0 = 0
   always @ (negedge clk0)
   begin : MEM_READ0
     if (!csb0_reg && web0_reg)
        dout0 <= #(DELAY) mem[addr0_reg];
   end
 
-  // Memory Read Block Port 1
-  // Read Operation : When web1 = 1, csb1 = 0
+  // memory read block port 1
+  // read operation when web1 = 1,csb1 = 0
   always @ (negedge clk1)
   begin : MEM_READ1
     if (!csb1_reg)

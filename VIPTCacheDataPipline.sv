@@ -1,7 +1,3 @@
-// --------------------------------------------------------
-// VIPT Cache Data Pipline - RTL
-// --------------------------------------------------------
-
 module vipt_cache_data (
   input    logic          clk,
   input    logic          reset_n,
@@ -35,9 +31,9 @@ module vipt_cache_data (
     assign data_ram_wr_en_n[i] = ~(data_ram_wr_i & (data_ram_wr_way_i[1:0] == i[1:0]));
   end
   assign data_ram_addr = data_ram_wr_i ? data_ram_wr_index_i : fetch_index_i;
-  // --------------------------------------------------------
+
+
   // Data RAMs
-  // --------------------------------------------------------
   for (genvar i=0; i<4; i++) begin : g_data_ram
     sky130_sram_1kbyte_1rw1r_32x256_8 data_ram (
       .clk0           (clk),
@@ -55,13 +51,13 @@ module vipt_cache_data (
     );
   end
 	
-  //Staging Flops to T2 Stage
+  //staging flops to T2 stage
   for (genvar i=0; i<4; i++) begin : g_data_flops
     always_ff @(posedge clk)
       data_ram_rd_data_t2_q[i] <= data_ram_rd_data_q[i]; //take the data to T2 stage
   end	
   
-  //Staging Flops to T2 Stage
+  //staging flops to T2 stage
   for (genvar i=0; i<4; i++) begin : g_data_mux
     assign data_ram_rd_data_mux[i] = data_ram_rd_data_t2_q[i] & {32{tag_hit_way_i[i]}};
   end
@@ -72,4 +68,3 @@ module vipt_cache_data (
   
   
 endmodule
-
